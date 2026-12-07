@@ -1,0 +1,12 @@
+{
+  "winner": "resnet1d",
+  "variant": "INT8",
+  "mlflow_run_id": "3f40397ae2eb4c0eb9422ba66ae7865b",
+  "threshold": 0.42035266757011414,
+  "n_leads": 12,
+  "signal_length": 5000,
+  "dataset_snapshot": "9ad799038362d474197efeb064eff951.dir",
+  "test_pr_auc": 0.6357,
+  "test_f1": 0.642,
+  "onnx_sha256": "839f415058218807913538de0acaa64f0d0c712ab003e8996737bd8e53010556"
+}

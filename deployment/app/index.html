@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Экстрасистолия по ЭКГ</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  button { padding: .5rem 1.2rem; font-size: 1rem; cursor: pointer; }
+  canvas { width: 100%; height: 160px; border: 1px solid #ccc; margin-top: 1rem; }
+  .res { margin-top: 1rem; font-size: 1.15rem; }
+  .pos { color: #b00020; } .neg { color: #1b6e2d; } .err { color: #b00020; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h1>Диагностика экстрасистолии по ЭКГ</h1>
+<p>Загрузите запись ЭКГ в формате <code>.npy</code> (отведения × отсчёты).</p>
+<form id="f">
+  <input type="file" id="file" accept=".npy" required>
+  <button type="submit">Определить</button>
+</form>
+<div id="out" class="res"></div>
+<canvas id="cv" width="680" height="160" hidden></canvas>
+<p><small>Учебная модель. Не является медицинским изделием и не заменяет врача.</small></p>
+<script>
+const out = document.getElementById('out'), cv = document.getElementById('cv');
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(); fd.append('file', document.getElementById('file').files[0]);
+  out.textContent = 'Считаем...'; cv.hidden = true;
+  try {
+    const r = await fetch('/predict', { method: 'POST', body: fd });
+    const j = await r.json();
+    if (!r.ok) { out.innerHTML = '<span class="err"></span>'; out.firstChild.textContent = j.detail; return; }
+    const cls = j.extrasystole ? 'pos' : 'neg';
+    const text = j.extrasystole ? 'Экстрасистолия вероятна' : 'Экстрасистолия не выявлена';
+    out.innerHTML = '<b class="' + cls + '"></b><br><small></small>';
+    out.querySelector('b').textContent = text;
+    out.querySelector('small').textContent = 'Вероятность: ' + j.probability + ' (порог ' + j.threshold.toFixed(3) + '), отведений: ' + j.leads + ', отсчётов: ' + j.samples;
+    draw(j.preview);
+  } catch (err) { out.textContent = 'Ошибка запроса.'; }
+});
+function draw(v) {
+  cv.hidden = false; const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
+  const mn = Math.min(...v), mx = Math.max(...v), h = cv.height - 20;
+  c.beginPath();
+  v.forEach((y, i) => { const px = i * cv.width / (v.length - 1), py = 10 + h - (y - mn) / ((mx - mn) || 1) * h; i ? c.lineTo(px, py) : c.moveTo(px, py); });
+  c.strokeStyle = '#0b5cad'; c.stroke();
+}
+</script>
+</body>
+</html>

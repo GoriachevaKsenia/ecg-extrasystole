@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+data/
+dvc_remote/
+raw/three_bases_X.npy
+mlruns/
