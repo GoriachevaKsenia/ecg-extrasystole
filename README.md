@@ -26,16 +26,6 @@
 
 **1. Положите данные.** Файл с сигналами `three_bases_X.npy` должен лежать в папке `raw/` рядом с `three_bases_Y.npy`:
 
-```
-ecg-extrasystole/
-├── raw/
-│   ├── three_bases_X.npy
-│   └── three_bases_Y.npy
-├── ECG extrasystole.ipynb
-├── requirements.txt
-└── deployment/
-```
-
 **2. Создайте и активируйте окружение.**
 
 Windows (PowerShell):
