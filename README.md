@@ -28,7 +28,7 @@
 
 **2. Создайте и активируйте окружение.**
 
-Windows (PowerShell):
+Windows:
 
 ```powershell
 python -m venv .venv
